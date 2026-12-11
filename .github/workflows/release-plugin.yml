@@ -2,18 +2,35 @@ name: Release Catalogue Photos
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag (e.g. v1.1.0)
+        type: string
+        required: true
 permissions:
   contents: write
 concurrency:
-  group: catalogue-photos-release-${{ github.ref }}
+  group: catalogue-photos-release-${{ inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: Validate release tag
+        id: release
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          if ! [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected an existing vX.Y.Z tag." >&2
+            exit 1
+          fi
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/${{ steps.release.outputs.tag }}
           persist-credentials: false
       - name: Validate PHP and updater
         run: |
@@ -21,10 +38,13 @@ jobs:
           php -l catalogue-photos.php
           php tests/github-updater.php
       - name: Build release ZIP
-        run: python3 tools/build-release.py dist/catalogue-photos.zip "$GITHUB_REF_NAME"
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: python3 tools/build-release.py dist/catalogue-photos.zip "$RELEASE_TAG"
       - name: Publish tagged release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/catalogue-photos.zip \
-            --verify-tag --title "Catalogue Photos $GITHUB_REF_NAME" --notes-from-tag
+          gh release create "$RELEASE_TAG" dist/catalogue-photos.zip \
+            --verify-tag --title "Catalogue Photos $RELEASE_TAG" --notes-from-tag
