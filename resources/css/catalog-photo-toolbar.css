@@ -1,0 +1,22 @@
+@media screen and (max-width: 782px) {
+    #wpadminbar #wp-admin-bar-sidroc-catalogue-photos {
+        display: block;
+    }
+
+    #wpadminbar #wp-admin-bar-sidroc-catalogue-photos > .ab-item {
+        width: 44px;
+        padding: 0;
+        text-align: center;
+    }
+
+    #wpadminbar #wp-admin-bar-sidroc-catalogue-photos .ab-icon {
+        float: none;
+        padding: 0;
+    }
+
+    #wpadminbar #wp-admin-bar-sidroc-catalogue-photos .ab-icon::before {
+        top: 0;
+        font-size: 26px;
+        line-height: 46px;
+    }
+}

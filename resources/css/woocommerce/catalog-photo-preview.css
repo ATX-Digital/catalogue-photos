@@ -1,0 +1,47 @@
+.sidroc-catalog-preview-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .625rem .75rem;
+    padding: .875rem 1rem;
+    margin-block: .75rem;
+    border: 1px solid var(--product-rule, #ccd8df);
+    border-radius: .75rem;
+    background: white;
+    font-size: .875rem;
+}
+
+.sidroc-catalog-preview-controls h2 {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.sidroc-catalog-preview-controls nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+}
+
+.sidroc-catalog-preview-controls form {
+    margin: 0;
+}
+
+.sidroc-catalog-preview-controls .catalog-preview-button {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+    padding: .5rem .75rem;
+    border: 1px solid currentColor;
+    border-radius: .375rem;
+    background: white;
+    color: var(--color-primary, #17496a);
+    text-decoration: none;
+    font: inherit;
+}
+
+.sidroc-catalog-preview-controls .catalog-preview-button[aria-current="page"] {
+    background: var(--color-primary, #17496a);
+    color: white;
+}

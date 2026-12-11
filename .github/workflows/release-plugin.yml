@@ -1,0 +1,30 @@
+name: Release Catalogue Photos
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: catalogue-photos-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate PHP and updater
+        run: |
+          find src resources/views -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
+          php -l catalogue-photos.php
+          php tests/github-updater.php
+      - name: Build release ZIP
+        run: python3 tools/build-release.py dist/catalogue-photos.zip "$GITHUB_REF_NAME"
+      - name: Publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/catalogue-photos.zip \
+            --verify-tag --title "Catalogue Photos $GITHUB_REF_NAME" --notes-from-tag
